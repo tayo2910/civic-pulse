@@ -1,0 +1,20 @@
+scheduler:
+  module: dagster.core.scheduler
+  class: DagsterDaemonScheduler
+
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+
+run_launcher:
+  module: dagster
+  class: DefaultRunLauncher
+
+storage:
+  postgres:
+    postgres_db:
+      username: ${POSTGRES_USER:-civicpulse}
+      password: ${POSTGRES_PASSWORD:-civicpulse}
+      hostname: ${POSTGRES_HOST:-localhost}
+      db_name: ${POSTGRES_DB:-civicpulse}
+      port: 5432

@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file: .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-civicpulse}"]
+      interval: 10s
+      retries: 5
+
+  backend:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  dagster-daemon:
+    build: ./data/dagster
+    env_file: .env
+    command: ["dagster-daemon", "run", "-w", "/app/workspace.yaml"]
+    depends_on:
+      - postgres
+
+  dagster-webserver:
+    build: ./data/dagster
+    env_file: .env
+    ports:
+      - "3001:3000"
+    command: ["python", "-m", "dagster_webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/app/workspace.yaml"]
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

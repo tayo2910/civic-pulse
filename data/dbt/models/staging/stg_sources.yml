@@ -1,0 +1,14 @@
+version: 2
+sources:
+  - name: civicpulse
+    database: civicpulse
+    schema: public
+    tables:
+      - name: beneficiaries
+      - name: projects
+      - name: activities
+      - name: assessments
+      - name: cases
+      - name: indicators
+      - name: reports
+      - name: users

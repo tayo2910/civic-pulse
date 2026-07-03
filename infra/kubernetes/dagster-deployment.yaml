@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dagster-webserver
+  namespace: civicpulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dagster
+      component: webserver
+  template:
+    metadata:
+      labels:
+        app: dagster
+        component: webserver
+    spec:
+      containers:
+        - name: webserver
+          image: ${ECR_REPO}/civicpulse-dagster:${IMAGE_TAG}
+          command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000"]
+          ports:
+            - containerPort: 3000
+          env:
+            - name: POSTGRES_HOST
+              value: "civicpulse-rds"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dagster
+  namespace: civicpulse
+spec:
+  selector:
+    app: dagster
+    component: webserver
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dagster-daemon
+  namespace: civicpulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dagster
+      component: daemon
+  template:
+    metadata:
+      labels:
+        app: dagster
+        component: daemon
+    spec:
+      containers:
+        - name: daemon
+          image: ${ECR_REPO}/civicpulse-dagster:${IMAGE_TAG}
+          command: ["dagster-daemon", "run"]

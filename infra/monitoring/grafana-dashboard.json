@@ -1,0 +1,26 @@
+{
+  "__inputs": [],
+  "title": "CivicPulse – System Overview",
+  "panels": [
+    {
+      "title": "API Requests (5m)",
+      "type": "graph",
+      "targets": [{ "expr": "rate(http_requests_total[5m])", "legendFormat": "{{method}} {{route}}" }]
+    },
+    {
+      "title": "Error Rate",
+      "type": "graph",
+      "targets": [{ "expr": "rate(http_requests_total{status=~\"5..\"}[5m])", "legendFormat": "5xx" }]
+    },
+    {
+      "title": "Database Connections",
+      "type": "gauge",
+      "targets": [{ "expr": "pg_stat_activity_count" }]
+    },
+    {
+      "title": "S3 Upload Count",
+      "type": "stat",
+      "targets": [{ "expr": "sum(s3_uploads_total)" }]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: civicpulse-backend
+  namespace: civicpulse
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: civicpulse-alerts
+  namespace: civicpulse
+spec:
+  groups:
+    - name: civicpulse
+      rules:
+        - alert: BackendDown
+          expr: up{job="backend"} == 0
+          for: 5m
+          annotations:
+            summary: "Backend is down"
+        - alert: HighErrorRate
+          expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+          for: 5m
+          annotations:
+            summary: "High HTTP error rate"
